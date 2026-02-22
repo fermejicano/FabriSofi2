@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#a855f7" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MisionesNala">
+  <title>Misiones con Nala 🐾</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== HOME ===================== -->
+  <div class="screen active" id="screen-home">
+    <div class="home-header">
+      <div class="home-logo">🐾</div>
+      <div class="home-title">Misiones con Nala</div>
+      <div class="home-subtitle">¡Ayuda en casa, cuida a Nala, gana puntos!</div>
+    </div>
+
+    <!-- Night review banner -->
+    <div class="night-banner hidden" id="night-banner">
+      <span>🌙 <strong id="night-banner-count">0</strong> registros por aprobar hoy</span>
+      <button class="btn btn-primary btn-sm" onclick="goPili()">Revisar ahora</button>
+    </div>
+
+    <!-- Day closed banner -->
+    <div class="day-closed-banner hidden" id="day-closed-banner">✅ Día cerrado — Mañana seguimos 🙂</div>
+
+    <!-- Player cards -->
+    <div class="player-grid" id="player-grid"></div>
+
+    <!-- Leaderboard -->
+    <div class="section-title" style="margin-top:8px">🏆 Leaderboard semanal</div>
+    <div id="leaderboard-container"></div>
+
+    <!-- Pili button -->
+    <button class="pili-btn" onclick="goPili()">👩‍👧‍👦 Modo Pili (mamá)</button>
+  </div>
+
+  <!-- ===================== PIN ===================== -->
+  <div class="screen" id="screen-pin">
+    <div class="pin-screen">
+      <div class="pin-title" id="pin-title">👩‍👧‍👦 Modo Mamá</div>
+      <div class="pin-subtitle" id="pin-subtitle">Ingresa el PIN para continuar</div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot" id="pin-dot-0"></div>
+        <div class="pin-dot" id="pin-dot-1"></div>
+        <div class="pin-dot" id="pin-dot-2"></div>
+        <div class="pin-dot" id="pin-dot-3"></div>
+      </div>
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="pinKey('1')">1</button>
+        <button class="pin-key" onclick="pinKey('2')">2</button>
+        <button class="pin-key" onclick="pinKey('3')">3</button>
+        <button class="pin-key" onclick="pinKey('4')">4</button>
+        <button class="pin-key" onclick="pinKey('5')">5</button>
+        <button class="pin-key" onclick="pinKey('6')">6</button>
+        <button class="pin-key" onclick="pinKey('7')">7</button>
+        <button class="pin-key" onclick="pinKey('8')">8</button>
+        <button class="pin-key" onclick="pinKey('9')">9</button>
+        <button class="pin-key empty"></button>
+        <button class="pin-key" onclick="pinKey('0')">0</button>
+        <button class="pin-key del" onclick="pinDel()">⌫</button>
+      </div>
+      <div style="color:var(--red);font-weight:700;margin-top:12px;min-height:24px" id="pin-error"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:16px;width:auto;padding:10px 24px" onclick="goHome()">← Volver</button>
+    </div>
+  </div>
+
+  <!-- ===================== PLAYER ===================== -->
+  <div class="screen" id="screen-player">
+    <div class="player-header">
+      <button class="btn-icon" onclick="goHome()" style="position:absolute;top:16px;left:16px;background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.3);color:white">←</button>
+      <div style="padding-top:8px;padding-left:48px">
+        <div class="player-header-name" id="player-name-header"></div>
+        <div class="player-header-info">
+          <span class="player-stat" id="player-level-badge"></span>
+          <span class="player-stat" id="player-pts-badge"></span>
+          <span class="player-stat" id="player-pending-badge" style="background:rgba(245,158,11,0.3)"></span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="player-progress-fill"></div>
+          </div>
+          <div class="progress-label" id="player-progress-label"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-missions" onclick="switchPlayerTab('missions')">🎯 Misiones</button>
+      <button class="tab-btn" id="tab-week" onclick="switchPlayerTab('week')">📊 Mi semana</button>
+      <button class="tab-btn" id="tab-rewards" onclick="switchPlayerTab('rewards')">🎁 Recompensas</button>
+      <button class="tab-btn" id="tab-howto" onclick="switchPlayerTab('howto')">❓ Cómo jugar</button>
+    </div>
+
+    <!-- Missions panel -->
+    <div id="panel-missions">
+      <div id="missions-container" style="padding-bottom:20px"></div>
+    </div>
+
+    <!-- Week panel -->
+    <div id="panel-week" style="display:none;padding-bottom:20px">
+      <div id="week-container"></div>
+    </div>
+
+    <!-- Rewards panel -->
+    <div id="panel-rewards" style="display:none;padding-top:12px;padding-bottom:20px">
+      <div class="section-title">🎁 Recompensas disponibles</div>
+      <div class="section-sub">Solo Pili puede otorgar recompensas</div>
+      <div id="rewards-container"></div>
+    </div>
+
+    <!-- How to panel -->
+    <div id="panel-howto" style="display:none;padding-bottom:20px">
+      <div class="card">
+        <div style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:16px">🐾 Cómo ganar puntos</div>
+        <div class="how-item">
+          <div class="how-num">1</div>
+          <div class="how-text">Elige tu nombre en la pantalla principal.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">2</div>
+          <div class="how-text">Cuando termines una tarea, tócala en la lista de <strong>Misiones</strong>.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">3</div>
+          <div class="how-text">Queda en <strong>pendiente ⏳</strong> hasta que Pili lo apruebe. No suma hasta entonces.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">4</div>
+          <div class="how-text">Los <strong>puntos aprobados ✅</strong> son los que cuentan para tu nivel y recompensas.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">5</div>
+          <div class="how-text">Si te equivocaste, avisa a Pili para que lo corrija.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">6</div>
+          <div class="how-text">Algunas tareas solo se pueden <strong>una vez al día</strong>: estudiar, deberes, no alegar, dormir en tu cama.</div>
+        </div>
+        <div class="how-item">
+          <div class="how-num">7</div>
+          <div class="how-text">¡No es para pelear! Es un juego para ayudar en casa y cuidar a Nala 🐕</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div style="font-family:var(--font-display);font-size:1.1rem;margin-bottom:12px">🏆 Niveles</div>
+        <div class="how-item" style="border-bottom:1px solid var(--border)"><div class="how-num" style="background:#10b981">🐾</div><div class="how-text"><strong>Explorador</strong> — 0 a 40 puntos</div></div>
+        <div class="how-item" style="border-bottom:1px solid var(--border)"><div class="how-num" style="background:#f59e0b">⭐</div><div class="how-text"><strong>Ayudante estrella</strong> — 41 a 80 puntos</div></div>
+        <div class="how-item" style="border-bottom:1px solid var(--border)"><div class="how-num" style="background:#3b82f6">🛡️</div><div class="how-text"><strong>Guardián del hogar</strong> — 81 a 120 puntos</div></div>
+        <div class="how-item"><div class="how-num" style="background:#ec4899">🏆</div><div class="how-text"><strong>Maestro del equipo</strong> — 121+ puntos</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PILI ===================== -->
+  <div class="screen" id="screen-pili">
+    <div class="pili-header">
+      <button class="btn-icon" onclick="goHome()" style="position:absolute;top:16px;left:16px;background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:white">←</button>
+      <div style="padding-left:48px">
+        <div class="pili-title">👩‍👧‍👦 Panel de Pili</div>
+        <div class="pili-subtitle">Supervisión y revisión de tareas</div>
+      </div>
+    </div>
+
+    <div class="pili-nav">
+      <button class="pili-nav-btn active" id="pili-tab-review" onclick="switchPiliTab('review')">📋 Revisión</button>
+      <button class="pili-nav-btn" id="pili-tab-night" onclick="switchPiliTab('night')">🌙 Nocturna</button>
+      <button class="pili-nav-btn" id="pili-tab-summary" onclick="switchPiliTab('summary')">📊 Resumen</button>
+      <button class="pili-nav-btn" id="pili-tab-bonuses" onclick="switchPiliTab('bonuses')">⭐ Bonos</button>
+      <button class="pili-nav-btn" id="pili-tab-rewards" onclick="switchPiliTab('rewards')">🎁 Premios</button>
+      <button class="pili-nav-btn" id="pili-tab-settings" onclick="switchPiliTab('settings')">⚙️ Ajustes</button>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="pili-panel-review" style="padding-bottom:20px">
+      <div class="filter-pills" style="margin-top:8px">
+        <button class="filter-pill review-filter active" data-filter="today" onclick="setReviewFilter('today')">Hoy</button>
+        <button class="filter-pill review-filter" data-filter="yesterday" onclick="setReviewFilter('yesterday')">Ayer</button>
+        <button class="filter-pill review-filter" data-filter="week" onclick="setReviewFilter('week')">Esta semana</button>
+      </div>
+      <div style="padding:0 16px;margin-bottom:10px;display:flex;gap:8px">
+        <button class="btn btn-success btn-sm" onclick="approveAllDay()">✅ Aprobar todo hoy</button>
+      </div>
+      <div style="padding:0 16px" id="review-events-container"></div>
+    </div>
+
+    <!-- NIGHT REVIEW -->
+    <div id="pili-panel-night" style="display:none;padding-bottom:20px">
+      <div class="section-title">🌙 Revisión nocturna</div>
+      <div class="section-sub">Revisa y cierra el día de hoy</div>
+      <div id="night-review-container"></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div id="pili-panel-summary" style="display:none;padding-bottom:20px">
+      <div class="section-title">📊 Resumen semanal</div>
+      <div id="summary-container"></div>
+    </div>
+
+    <!-- BONUSES -->
+    <div id="pili-panel-bonuses" style="display:none;padding-bottom:20px">
+      <div class="section-title">⭐ Otorgar bonos</div>
+      <div id="bonuses-container"></div>
+    </div>
+
+    <!-- REWARDS (PILI) -->
+    <div id="pili-panel-rewards" style="display:none;padding-top:12px;padding-bottom:20px">
+      <div class="section-title">🎁 Canjear recompensas</div>
+      <div class="section-sub">Solo Pili puede otorgar recompensas</div>
+      <div id="pili-rewards-container"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="pili-panel-settings" style="display:none;padding-bottom:20px">
+      <div class="section-title">⚙️ Ajustes</div>
+      <div id="settings-container"></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ===================== TOAST ===================== -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Reject modal -->
+<div class="modal-overlay hidden" id="modal-reject">
+  <div class="modal">
+    <div class="modal-title">❌ Rechazar tarea</div>
+    <div class="form-group">
+      <label class="form-label">Motivo (opcional)</label>
+      <textarea class="form-input" id="reject-notes" placeholder="Ej: No estaba bien hecha..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal('modal-reject')">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmReject()">Rechazar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Approve all modal -->
+<div class="modal-overlay hidden" id="modal-approve-all">
+  <div class="modal">
+    <div class="modal-title">✅ ¿Aprobar todo?</div>
+    <p style="color:var(--text2);margin-bottom:16px">Esto aprobará <strong>todas las tareas pendientes de hoy</strong>. ¿Estás segura?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal('modal-approve-all')">Cancelar</button>
+      <button class="btn btn-success" onclick="confirmApproveAll()">✅ Sí, aprobar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Approve all night -->
+<div class="modal-overlay hidden" id="modal-approve-all-night">
+  <div class="modal">
+    <div class="modal-title">✅ Aprobar todo el día</div>
+    <p style="color:var(--text2);margin-bottom:16px">Se aprobarán <strong>todos los registros pendientes de hoy</strong>. ¿Confirmas?</p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal('modal-approve-all-night')">Cancelar</button>
+      <button class="btn btn-success" onclick="doApproveAllDay()">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Close day modal -->
+<div class="modal-overlay hidden" id="modal-close-day">
+  <div class="modal">
+    <div class="modal-title">🌙 Cerrar el día</div>
+    <p style="color:var(--text2);margin-bottom:16px">
+      Al cerrar el día:<br><br>
+      • Los niños no podrán agregar más tareas para hoy<br>
+      • Los registros pendientes se marcarán como <strong>rechazados</strong><br><br>
+      ¿Estás segura?
+    </p>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal('modal-close-day')">Cancelar</button>
+      <button class="btn btn-warning" onclick="confirmCloseDay()">🌙 Cerrar el día</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day summary modal -->
+<div class="modal-overlay hidden" id="modal-day-summary">
+  <div class="modal">
+    <div class="modal-title">📊 Resumen del día</div>
+    <div id="day-summary-content"></div>
+    <button class="btn btn-primary" onclick="hideModal('modal-day-summary')">¡Perfecto! 🎉</button>
+  </div>
+</div>
+
+<!-- Grant reward modal -->
+<div class="modal-overlay hidden" id="modal-grant-reward">
+  <div class="modal">
+    <div class="modal-title">🎁 Otorgar recompensa</div>
+    <div id="grant-reward-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="hideModal('modal-grant-reward')">Cancelar</button>
+      <button class="btn btn-success" onclick="confirmGrantReward()">🎁 Otorgar</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
